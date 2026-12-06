@@ -42,7 +42,7 @@ end
 
 local keys = {}
 for _, info in ipairs(Panel.pages) do keys[#keys + 1] = info.key end
-local expected = { "status", "display", "text", "abbreviations", "bars", "profiles", "integration", "inspector", "debug", "about", "window" }
+local expected = { "status", "display", "text", "abbreviations", "bars", "iconColors", "profiles", "integration", "inspector", "debug", "about", "window" }
 check(table.concat(keys, ",") == table.concat(expected, ","), "rail: " .. table.concat(keys, ","))
 for _, info in ipairs(Panel.pages) do
   check(type(info.label) == "string" and info.label ~= "", "page " .. info.key .. " has a name")
@@ -78,6 +78,60 @@ for _, info in ipairs(Panel.pages) do
   check(hasPreview == (Kit.HotkeyPreview.Pages[info.key] or false), info.key .. ": the preview shows exactly where it should")
 end
 check(#game.errors == 0, "no page errored: " .. tostring(game.errors[1]))
+
+---------------------------------------------------------------------------
+-- Editing and revisiting icon rules
+---------------------------------------------------------------------------
+do
+  local button = game.MakeButton("ActionButton1", { action = 1 })
+  Panel:SelectPage("iconColors")
+  local function set(label, ...)
+    local control = row(label)
+    check(control, "icon rule control is visible: " .. label)
+    control.callback(control, ...)
+  end
+  set("Enable Icon Colors", true)
+  set("Class", "HUNTER")
+  set("Specialization", 253)
+  set("Icon Treatment", "tint")
+  set("Icon Tint", .5, 1, .25)
+  local settings = addon.db.profile.iconColors
+  local specKey = addon.IconColors:GetRuleKey("HUNTER", 253)
+  check(settings.enabled and settings.rules[specKey].color[1] == .5, "color picker changes the matching spec rule")
+
+  Panel:SelectPage("inspector")
+  Kit.Inspector.button = button
+  Panel:Refresh()
+  set("Edit This Button's Icon Color")
+  check(Panel.selected == "iconColors", "inspector opens the icon color page")
+  set("Icon Treatment", "original")
+  local bar = addon.Bars:GetBarInfo("ActionButton1")
+  local buttonKey = addon.IconColors:GetRuleKey(nil, nil, bar, "ActionButton1")
+  check(settings.rules[buttonKey].original, "inspector creates a rule for the picked button")
+  set("Saved Icon Rules", specKey)
+  set("Icon Treatment", "inherit")
+  check(not settings.rules[specKey] and settings.rules[buttonKey], "inherit removes only the selected saved rule")
+  set("Icon Treatment", "inherit")
+  set("Enable Icon Colors", false)
+
+  env.GetActionInfo = function(slot) if slot == 1 then return "spell", 1234 end end
+  env.GetSpellInfo = function(id) if id == 1234 then return "Test Spell" end end
+  Panel:SelectPage("inspector")
+  set("Edit This Spell's Icon Color")
+  set("Icon Treatment", "class")
+  local spellKey = addon.IconColors:GetRuleKey(nil, nil, nil, nil, 1234)
+  check(settings.rules[spellKey] and settings.rules[spellKey].classColor, "the inspector creates a portable class-color spell rule")
+  set("Spell", "*")
+  check(settings.rules[spellKey], "selecting Any Spell leaves the saved spell rule intact")
+  set("Saved Icon Rules", spellKey)
+  set("Icon Treatment", "inherit")
+  check(not settings.rules[spellKey], "a spell rule can be revisited and removed")
+  env.GetActionInfo, env.GetSpellInfo = nil, nil
+
+  Kit.Inspector.button = nil
+  settings.rules = {}
+  game.flush()
+end
 
 ---------------------------------------------------------------------------
 -- The live preview

@@ -191,6 +191,7 @@ function Config:GetDefaultProfile()
         minimap = { hide = false },
         bars = {},
         buttons = {},                     -- per button: { hide = true } leaves it alone
+        iconColors = { enabled = false, rules = {} },
         performance = {},
         debug = false,
         troubleshootingTools = false,

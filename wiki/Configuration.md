@@ -349,6 +349,16 @@ Settings for one bar on its own. Everything a bar does not set follows the profi
 
 ---
 
+## Icon Colors
+
+Open `/ahos` → **Icon Colors** and turn on **Enable Icon Colors**. Choose the class, specialization, bar, button, or spell to match. Then choose **Tint Icon** for a custom color or **Class Color** for your character's class color. For example, choose **Monk** and **Mistweaver** with **Any Bar** and **Class Color** to tint your Mistweaver icons jade green.
+
+All selected filters must match. For overlapping rules, button filters take priority, followed by spell, bar, specialization, and class. Use **Original Icon** to keep one icon's artwork within a tinted bar, or **Inherit** to remove a rule and let broader rules apply. Rules are stored in the active AHOS profile, and the game's own range and usability colors take priority.
+
+The **Spell** list comes from your action buttons. A spell rule follows the same spell when you move it, while a button rule stays with its button. In **Inspector**, pick a button to edit either kind of rule. Macro and item buttons can use button or bar rules. If the client withholds a spell ID, AHOS uses any matching broader rule.
+
+---
+
 ## Profile Management
 
 AHOS includes a complete profile system allowing different configurations per character, spec, or a shared global profile.

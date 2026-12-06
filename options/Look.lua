@@ -343,6 +343,7 @@ Look.PageIcons = {
 	text = "page-keybinds",
 	abbreviations = "page-abbreviations",
 	bars = "page-bars",
+	iconColors = "page-display",
 	inspector = "page-inspector",
 	profiles = "page-profiles",
 	integration = "page-compatibility",

@@ -2,7 +2,7 @@
 ## Title: |T626001:16:16:0:0|t |cff00D4AAAdvanced |cffffd700Hotkey |cffffffffOverlay |cffffd700System|r
 ## Notes: |cffffd700Advanced Hotkey Overlay System|r |cff00D4AA- Intelligent UI detection, live updates, and beautiful customization.|r
 ## Author: |cff00D4AAJuNNeZ|r
-## Version: 3.1.1
+## Version: 3.2.0
 ## SavedVariables: AdvancedHotkeyOverlaySystemDB
 ## IconTexture: Interface\AddOns\AdvancedHotkeyOverlaySystem\media\logo.tga
 ## X-Category: Action Bars
@@ -51,11 +51,13 @@ modules\OptionsStatus.lua
 modules\OptionsDisplay.lua
 modules\OptionsText.lua
 modules\OptionsBars.lua
+modules\OptionsIconColors.lua
 modules\OptionsProfiles.lua
 modules\Core.lua
 modules\Bars.lua
 modules\Keybinds.lua
 modules\DisplayShared.lua
+modules\IconColors.lua
 modules\Display.lua
 modules\DisplayNative.lua
 modules\DisplayStyle.lua

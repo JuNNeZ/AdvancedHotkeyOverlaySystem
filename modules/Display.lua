@@ -81,6 +81,7 @@ function Display:UpdateAllOverlays()
     end
 
     local buttons = addon.Bars:GetAllButtons(true)
+    addon.IconColors:UpdateAll(buttons)
     if not buttons or #buttons == 0 then
         if addon.db and addon.db.profile and addon.db.profile.debug then
             addon:Print("[AHOS DEBUG] Display:UpdateAllOverlays: No buttons found; preserving existing overlays for the next scan.")
@@ -621,6 +622,7 @@ function Display:OnProfileChanged()
 end
 
 function Display:RemoveAllOverlays()
+    addon.IconColors:Clear()
     local activeCount = 0
     for _ in pairs(activeOverlays) do activeCount = activeCount + 1 end
     if addon.db and addon.db.profile and addon.db.profile.debug then

@@ -18,9 +18,11 @@ It works on the default Blizzard bars and on AzeriteUI, Bartender4, Dominos, Dia
 - **Presets and templates:** Blizzard Style, Big and Centered, Bottom Corner, Compact, plus Tank, Healer and Damage. Snapshots are taken automatically, and /ahos rollback takes you back.
 - **Inspector:** point at any action button to see which bar addon drew it, the key that presses it, and why AHOS shows the text it does.
 
-## Recent Updates (v3.1.1)
+## Recent Updates (v3.2.0)
 
-- Reduced repeated hotkey overlay refreshes during action-bar changes, including Druid shapeshifting on WoW Forever.
+- **Icon Colors** adds optional action-button tinting. Choose a custom tint or WoW's class color and filter by class, specialization, bar, button, or spell.
+- For a jade-green Mistweaver bar, open **/ahos → Icon Colors**, enable it, then choose **Monk**, **Mistweaver**, **Any Bar**, and **Class Color**.
+- Spell rules follow abilities when you move them. Pick a button in **Inspector** to edit the button or its spell.
 
 ## Supported bar addons
 

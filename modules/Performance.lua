@@ -112,7 +112,9 @@ function Performance:ProcessQueue()
             for _ in pairs(updateQueue) do count = count + 1 end
             addon:Print("[AHOS DEBUG] Processing partial update for " .. count .. " buttons.")
         end
+        local iconRules = next(updateQueue) and addon.IconColors:GetMatchingRules()
         for _, button in pairs(updateQueue) do
+            addon.IconColors:UpdateButton(button, iconRules)
             if addon.Keybinds and addon.Keybinds.ClearButtonCache then
                 addon.Keybinds:ClearButtonCache(button)
             end

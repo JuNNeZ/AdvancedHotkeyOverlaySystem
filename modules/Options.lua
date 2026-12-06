@@ -325,6 +325,7 @@ function Options:GetOptions()
             text = Groups.text(),
             abbreviations = Groups.abbreviations(),
             bars = Groups.bars(),
+            iconColors = Groups.iconColors(),
             profiles = Groups.profiles(),
             integration = Groups.integration(),
             inspector = Groups.inspector(),

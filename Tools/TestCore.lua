@@ -658,6 +658,101 @@ game.bindings.ACTIONBUTTON1 = "SHIFT-Q"
 Keybinds:ClearCache()
 
 ---------------------------------------------------------------------------
+-- Icon tint precedence, native writes and restoration
+---------------------------------------------------------------------------
+do
+  local function icon(button)
+    local texture = button:CreateTexture()
+    texture.GetVertexColor = function(self) return unpack(self.vertex or { 1, 1, 1, 1 }) end
+    texture.SetVertexColor = function(self, r, g, b, a) self.vertex = { r, g, b, a or 1 } end
+    button.icon = texture
+    return texture
+  end
+  local function rgb(texture)
+    local r, g, b = texture:GetVertexColor()
+    return ("%g/%g/%g"):format(r, g, b)
+  end
+  local one, two, three, side, dom = icon(B.ab1), icon(B.ab2), icon(B.ab3), icon(B.bl3), icon(B.dom5)
+  local mainBar = Bars:GetBarInfo("ActionButton1")
+  local iconColors = addon.IconColors
+  local saved = profile.iconColors
+  local function put(class, spec, bar, button, color)
+    saved.rules[iconColors:GetRuleKey(class, spec, bar, button)] = {
+      class = class, spec = spec, bar = bar, button = button, color = color, original = not color,
+    }
+  end
+  put(nil, nil, nil, nil, { .6, .6, .6 })
+  put("HUNTER", nil, nil, nil, { .2, 1, .2 })
+  put("HUNTER", 253, nil, nil, { .25, 1, .65 })
+  put(nil, nil, mainBar, nil, { .75, .5, 1 })
+  put("HUNTER", 253, mainBar, "ActionButton1", { 1, .8, .2 })
+  put(nil, nil, mainBar, "ActionButton2")
+  update()
+  eq(rgb(one), "1/1/1", "icon colors start disabled")
+  saved.enabled = true
+  update()
+  eq(rgb(one), "1/0.8/0.2", "button wins over bar")
+  eq(rgb(two), "1/1/1", "original icon overrides bar")
+  eq(rgb(three), "0.75/0.5/1", "bar wins over spec")
+  eq(rgb(side), "0.25/1/0.65", "spec wins over class")
+  eq(rgb(dom), "0.25/1/0.65", "provider buttons use the same rules")
+  one:SetVertexColor(.4, .4, .4)
+  eq(rgb(one), "0.4/0.4/0.4", "native unusable tint wins")
+  one:SetVertexColor(1, 1, 1, .7)
+  eq(rgb(one), "1/0.8/0.2", "the rule returns when the provider restores white")
+  eq(select(4, one:GetVertexColor()), .7, "the native alpha is kept")
+  local oldSpec = addon.Profiles.GetSpec
+  addon.Profiles.GetSpec = function() return 254, "Marksmanship" end
+  game.fire("PLAYER_SPECIALIZATION_CHANGED", "player")
+  game.flush()
+  eq(rgb(one), "0.75/0.5/1", "changing specialization returns the button to the bar rule")
+  eq(rgb(side), "0.2/1/0.2", "changing specialization returns other bars to the class rule")
+  addon.Profiles.GetSpec = oldSpec
+  local replaced = icon(B.ab1)
+  game.fire("ACTIONBAR_SLOT_CHANGED", 1)
+  game.flush()
+  eq(rgb(replaced), "1/0.8/0.2", "the slot update tints a replaced icon")
+  eq(rgb(one), "1/1/1", "replacing an icon clears the tint on the old region")
+
+  local spells = { [1] = 1234, [3] = 1234 }
+  local function actionInfo(slot)
+    if spells[slot] then return "spell", spells[slot] end
+    if slot == 2 then return "macro", 1234 end
+  end
+  if addon.IsMainlineClient then
+    env.C_ActionBar.GetActionInfo = actionInfo
+  else
+    env.GetActionInfo = actionInfo
+  end
+  saved.rules[iconColors:GetRuleKey(nil, nil, nil, nil, 1234)] = { spell = 1234, classColor = true }
+  update()
+  eq(rgb(replaced), "1/0.8/0.2", "the button rule wins over a spell rule")
+  eq(rgb(three), "0.67/0.83/0.45", "the spell rule wins over the bar with a live class color")
+  spells[3], spells[63] = nil, 1234
+  game.fire("ACTIONBAR_SLOT_CHANGED", 3)
+  game.fire("ACTIONBAR_SLOT_CHANGED", 63)
+  game.flush()
+  eq(rgb(three), "0.75/0.5/1", "the old slot returns to the bar rule after a spell moves")
+  eq(rgb(side), "0.67/0.83/0.45", "the spell takes its rule to another bar")
+  saved.rules[iconColors:GetRuleKey(nil, nil, mainBar, "ActionButton2")] = nil
+  local wasSecret = env.issecretvalue
+  env.issecretvalue = function(value) return value == 1234 or wasSecret(value) end
+  update()
+  eq(rgb(side), "0.25/1/0.65", "an inaccessible spell ID falls back to the specialization rule")
+  env.issecretvalue = wasSecret
+  update()
+  eq(rgb(two), "0.75/0.5/1", "a macro ID does not match the same spell ID")
+  env.GetActionInfo, env.C_ActionBar.GetActionInfo = nil, nil
+
+  saved.enabled = false
+  update()
+  eq(rgb(replaced), "1/1/1", "disabling clears the applied tint")
+  replaced:SetVertexColor(1, 1, 1)
+  eq(rgb(replaced), "1/1/1", "native hooks stay idle after disabling")
+  saved.rules = {}
+end
+
+---------------------------------------------------------------------------
 -- Timing: a full update over a large set of bars
 ---------------------------------------------------------------------------
 for i = 1, 300 do

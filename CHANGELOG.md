@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2026-12-06
+
+### Added (3.2.0)
+
+- Added the optional **Icon Colors** page. Tint action button icons with a custom color or WoW's class color. Rules can match by class, specialization, bar, button, or spell.
+- Spell rules follow the spell when you move it. Button rules stay with the button. The Inspector can open either rule directly for the picked button.
+- Use **Original Icon** to keep an icon's artwork within a broader tint rule. Native range and usability colors take priority.
+
 ## [3.1.1] - 2026-11-21
 
 ### Fixed (3.1.1)

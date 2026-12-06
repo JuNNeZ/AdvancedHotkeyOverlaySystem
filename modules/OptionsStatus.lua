@@ -144,11 +144,28 @@ function Groups.integration()
 end
 
 function Groups.inspector()
+    local function pickedButton()
+        local inspector = privateScope.OptionsKit and privateScope.OptionsKit.Inspector
+        return inspector and inspector.button
+    end
     return {
                 type = "group",
                 name = L.INSPECTOR or "Inspector",
                 order = 5.5,
                 args = {
+                      iconColor = {
+                          type = "execute", order = 1, name = L["Edit This Button's Icon Color"] or "Edit This Button's Icon Color",
+                          hidden = function() return not pickedButton() end,
+                          func = function() Options:EditIconColor(pickedButton()) end,
+                      },
+                      spellColor = {
+                          type = "execute", order = 2, name = L["Edit This Spell's Icon Color"] or "Edit This Spell's Icon Color",
+                          hidden = function()
+                              local button = pickedButton()
+                              return not (button and addon.Keybinds:GetButtonSpellID(button))
+                          end,
+                          func = function() Options:EditIconColor(pickedButton(), true) end,
+                      },
                 },
     }
 end

@@ -1048,7 +1048,7 @@ end
 -- What a key does: the options window's keyboard asks this
 ---------------------------------------------------------------------------
 local function Readable(value)
-    if value == nil or not addon:IsValueAccessible(value) then return nil end
+    if not addon:IsValueAccessible(value) then return nil end
     return value
 end
 
@@ -1069,15 +1069,29 @@ function Keybinds:GetCommandLabel(command)
     return command
 end
 
+local function ReadActionInfo(slot)
+    if type(slot) ~= "number" or slot < 1 then return nil end
+    return SafeCall(C_ActionBar and C_ActionBar.GetActionInfo or GetActionInfo, slot)
+end
+
+function Keybinds:GetButtonSpellID(button)
+    if not button then return nil end
+    local actionType, id = ReadActionInfo(addon:GetButtonActionSlot(button))
+    if actionType == "spell" and type(id) == "number" and id > 0 then return id end
+end
+
+function Keybinds:GetSpellName(id)
+    return (C_Spell and SafeCall(C_Spell.GetSpellName, id)) or SafeCall(GetSpellInfo, id)
+end
+
 -- The spell, item or macro on an action slot, with its icon.
 local function DescribeAction(slot)
     if type(slot) ~= "number" or slot < 1 then return nil end
-    local actionType, id = SafeCall(GetActionInfo, slot)
+    local actionType, id = ReadActionInfo(slot)
     local icon = SafeCall(GetActionTexture, slot)
     local name
     if actionType == "spell" and id then
-        name = (C_Spell and C_Spell.GetSpellName and SafeCall(C_Spell.GetSpellName, id))
-            or (GetSpellInfo and SafeCall(GetSpellInfo, id))
+        name = Keybinds:GetSpellName(id)
     elseif actionType == "item" and id then
         name = (C_Item and C_Item.GetItemNameByID and SafeCall(C_Item.GetItemNameByID, id))
             or (GetItemInfo and SafeCall(GetItemInfo, id))

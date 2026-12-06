@@ -1,12 +1,13 @@
 # Advanced Hotkey Overlay System (AHOS)
 
-![Version](https://img.shields.io/badge/version-3.1.1-cyan)
+![Version](https://img.shields.io/badge/version-3.2.0-cyan)
 
 A modular, robust hotkey overlay system for World of Warcraft action bars, with dedicated support for Blizzard bars, AzeriteUI, Bartender4, Dominos, DiabolicUI, LUI, Neuron, MelloUI, EllesmereUI, SpartanUI, DaylightUI, ForeverUI, NDui, GW2 UI and ElvUI.
 
-## Version 3.1.1 Highlights
+## Version 3.2.0 Highlights
 
-- AHOS batches action-slot updates and groups related bar events during changes such as Druid shapeshifting on WoW Forever. This reduces repeated overlay work while the action bars settle.
+- **Icon Colors** adds optional action-button tinting with rules for class, specialization, bar, button, or spell. Pick a custom tint or use WoW's class color.
+- A spell rule follows the ability when you move it. Use the Inspector to edit a rule for either the button or its spell.
 
 ## Features
 
