@@ -110,10 +110,23 @@ local function RefreshNativeHotkey(button)
     return false
 end
 
+-- AscendUI uses a framed badge instead of Blizzard's FontString. Its pet badge
+-- has a different field from the one attached to the reused Blizzard buttons.
+local function AscendKeyBadge(button, buttonName)
+    if not button or not buttonName then return nil end
+    local ok, badge = pcall(function()
+        if buttonName:match("^AscendPetButton%d+$") then return button.badge end
+        return button.ascendKey
+    end)
+    if ok and addon:IsValueAccessible(badge) and type(badge) == "table" then return badge end
+end
+
 -- The button's own hotkey label: HotKey on Blizzard's template, a field the bar
 -- addon names (Neuron's Hotkey), or the global <name>HotKey.
 local function NativeHotkeyRegion(button, buttonName)
     if not button then return nil end
+    local badge = AscendKeyBadge(button, buttonName)
+    if badge then return badge.text end
     local ok, region = pcall(function() return button.HotKey end)
     if ok and type(region) == "table" then return region end
     local provider = buttonName and addon:GetProviderForButtonName(buttonName)
@@ -319,6 +332,7 @@ local S = {
     IsOverlayRenderingEnabled = IsOverlayRenderingEnabled,
     RefreshNativeHotkey = RefreshNativeHotkey,
     NativeHotkeyRegion = NativeHotkeyRegion,
+    AscendKeyBadge = AscendKeyBadge,
     IsFallbackHotkeyGlyph = IsFallbackHotkeyGlyph,
     DerivedNativeText = DerivedNativeText,
     strataOrder = strataOrder,

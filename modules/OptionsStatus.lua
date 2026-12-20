@@ -260,7 +260,7 @@ function Groups.about()
             name = L.ABOUT_TEXT or [[
 |cffFFD700Advanced Hotkey Overlay System|r
 
-A modular hotkey overlay system for World of Warcraft action bars with dedicated support for Blizzard, AzeriteUI, Dominos, Bartender4, DiabolicUI, LUI, Neuron, MelloUI, EllesmereUI, SpartanUI, DaylightUI, ForeverUI, NDui, GW2 UI and ElvUI.
+A modular hotkey overlay system for World of Warcraft action bars with support for Blizzard, AzeriteUI, Dominos, Bartender4, DiabolicUI, LUI, Neuron, MelloUI, EllesmereUI, SpartanUI, DaylightUI, ForeverUI, NDui, GW2 UI, ElvUI, FlareUI, DefaultUI++, Omni by 0xgle, AscendUI, TottUI and PleebUI.
 
 |cffFFD700Made by:|r JuNNeZ
 |cffFFD700Libraries:|r Ace3, LibDBIcon-1.0, LibSharedMedia-3.0, LibSerialize, LibDeflate.

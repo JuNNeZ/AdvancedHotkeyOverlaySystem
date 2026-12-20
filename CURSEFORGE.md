@@ -6,7 +6,7 @@ Readable, styled hotkey text on every action bar, with a keyboard you can see, v
 
 The game's hotkey text is small, white and cut short: "s-Q", "a-c-s-1", "Mous...". AHOS replaces it with text you style yourself: font, size, colour, outline, shadow, glow, a plate behind it, and where it sits on the button. Shift, Ctrl and Alt can each have their own colour, so you read a bind at a glance.
 
-It works on the default Blizzard bars and on AzeriteUI, Bartender4, Dominos, DiabolicUI, LUI, Neuron, MelloUI, EllesmereUI, SpartanUI, DaylightUI, ForeverUI, NDui, GW2 UI and ElvUI, and runs on Retail, WoW Forever and Classic.
+It works on the default Blizzard bars and on the bar addons listed below. AHOS runs on Retail, WoW Forever and Classic.
 
 ## New in 3.0
 
@@ -18,11 +18,11 @@ It works on the default Blizzard bars and on AzeriteUI, Bartender4, Dominos, Dia
 - **Presets and templates:** Blizzard Style, Big and Centered, Bottom Corner, Compact, plus Tank, Healer and Damage. Snapshots are taken automatically, and /ahos rollback takes you back.
 - **Inspector:** point at any action button to see which bar addon drew it, the key that presses it, and why AHOS shows the text it does.
 
-## Recent Updates (v3.2.0)
+## Recent Updates (v3.3.0)
 
-- **Icon Colors** adds optional action-button tinting. Choose a custom tint or WoW's class color and filter by class, specialization, bar, button, or spell.
-- For a jade-green Mistweaver bar, open **/ahos → Icon Colors**, enable it, then choose **Monk**, **Mistweaver**, **Any Bar**, and **Class Color**.
-- Spell rules follow abilities when you move them. Pick a button in **Inspector** to edit the button or its spell.
+- **WoW Forever:** FlareUI, DefaultUI++, Omni by 0xgle and AscendUI.
+- **Retail:** TottUI and PleebUI.
+- Per-bar settings cover DefaultUI++ custom bars and PleebUI bars 9–12. AHOS can hide AscendUI's key badges while its overlays are active.
 
 ## Supported bar addons
 
@@ -41,6 +41,12 @@ It works on the default Blizzard bars and on AzeriteUI, Bartender4, Dominos, Dia
 - **NDui:** Forever action bars 1-8 and older Classic custom class bars
 - **GW2 UI:** its reused Blizzard buttons
 - **ElvUI:** direct action bar support; an earlier explicit opt-out is preserved in ElvUI Compatibility
+- **FlareUI:** own action bars 1–8 and the reused Blizzard buttons
+- **DefaultUI++:** standard and custom action bars, pet, stance and vehicle exit
+- **Omni by 0xgle:** own action bars and Blizzard mode
+- **AscendUI:** own pet buttons and key badges on reused Blizzard action buttons
+- **TottUI:** action bars 1–8, pet and stance
+- **PleebUI:** action bars 1–12, pet and stance
 
 The Status page in the options window shows which bar addons AHOS found and how many buttons it draws on.
 

@@ -213,6 +213,15 @@ local BAR_PATTERNS = {
     { "^ForeverUIbar(%d+)Button" }, { "^ForeverUIPetButton", "pet" },
     { "^NDui_ActionBar(%d+)Button" }, { "^NDui_ActionBarXButton", "class" },
     { "^ElvUI_Bar(%d+)Button" },
+    { "^FlareUI_ActionBar(%d+)Button" }, { "^OxgleOmniAB_bar(%d+)_" },
+    { "^DefaultUIPlusPlusBarMainButton", "1" },
+    { "^DefaultUIPlusPlusBarBottomleftButton", "2" }, { "^DefaultUIPlusPlusBarBottomrightButton", "3" },
+    { "^DefaultUIPlusPlusBarRight1Button", "4" }, { "^DefaultUIPlusPlusBarRight2Button", "5" },
+    { "^DefaultUIPlusPlusBarBar(%d+)Button" }, { "^DefaultUIPlusPlusBar(Custom%d+)Button" },
+    { "^DefaultUIPlusPlusBarPetButton", "pet" }, { "^DefaultUIPlusPlusBarStanceButton", "stance" },
+    { "^DefaultUIPlusPlusBarExitButton", "vehicle" }, { "^AscendPetButton", "pet" },
+    { "^TottUI_ActionBar(%d+)Button" }, { "^TottUI_PetButton", "pet" }, { "^TottUI_StanceButton", "stance" },
+    { "^PUI_ActionButton(%d+)$", nil, 12 }, { "^PUI_PetActionButton", "pet" }, { "^PUI_StanceActionButton", "stance" },
     { "^MelloUIActionBar(%d+)Button" }, { "^MelloUIPetBarButton", "pet" }, { "^MelloUIStanceBarButton", "stance" },
     { "^ActionButton%d+$", "1" }, { "^BonusActionButton%d+$", "1" },
     { "^MultiBarBottomLeft", "2" }, { "^MultiBarBottomRight", "3" },
@@ -237,6 +246,8 @@ local function BarLabel(id, small)
     if id == "extra" then return L.BAR_EXTRA or "Extra Action Button" end
     local n = tonumber(id)
     if n then return string.format(small and (L.BAR_SMALL_N or "Small Bar %d") or (L.BAR_N or "Action Bar %d"), n) end
+    local custom = id:match("^Custom(%d+)$")
+    if custom then return "Custom Bar " .. custom end
     -- LUI's side bars: Left1, Right2
     local side, sideN = tostring(id):match("^(%a+)(%d+)$")
     if side == "Left" then return string.format(L.BAR_LEFT_N or "Left Sidebar %d", tonumber(sideN)) end

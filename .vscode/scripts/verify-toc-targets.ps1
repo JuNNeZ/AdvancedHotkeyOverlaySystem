@@ -5,13 +5,13 @@ $root = Split-Path -Parent $root
 
 $expected = @{
     'AdvancedHotkeyOverlaySystem.toc' = @{
-        'Interface' = '110107, 110200, 120000, 120001, 120005, 120007, 120100, 120105'
-        'X-Compatible-With' = '120100'
+        'Interface' = '110107, 110200, 120000, 120001, 120005, 120007, 120100, 120105, 120107'
+        'X-Compatible-With' = '120107'
         'X-Min-Interface' = '110107'
     }
     'AdvancedHotkeyOverlaySystem_Mainline.toc' = @{
-        'Interface' = '110107, 110200, 120000, 120001, 120005, 120007, 120100, 120105'
-        'X-Compatible-With' = '120100'
+        'Interface' = '110107, 110200, 120000, 120001, 120005, 120007, 120100, 120105, 120107'
+        'X-Compatible-With' = '120107'
         'X-Min-Interface' = '110107'
     }
     'AdvancedHotkeyOverlaySystem_Camelot.toc' = @{
@@ -21,13 +21,13 @@ $expected = @{
         'X-Flavor' = 'Forever'
     }
     'AdvancedHotkeyOverlaySystem_Mists.toc' = @{
-        'Interface' = '50500, 50501, 50503'
-        'X-Compatible-With' = '50503'
+        'Interface' = '50500, 50501, 50503, 50504'
+        'X-Compatible-With' = '50504'
         'X-Min-Interface' = '50500'
     }
     'AdvancedHotkeyOverlaySystem_Vanilla.toc' = @{
-        'Interface' = '11508'
-        'X-Compatible-With' = '11508'
+        'Interface' = '11508, 11509'
+        'X-Compatible-With' = '11509'
         'X-Min-Interface' = '11508'
     }
 }

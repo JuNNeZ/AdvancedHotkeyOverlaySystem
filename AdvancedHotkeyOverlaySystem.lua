@@ -87,6 +87,27 @@ function addon:SafeToString(value, fallback)
     return ok and text or (fallback or "<unavailable>")
 end
 
+local specialBindings = {
+    { "^AscendPetButton(%d+)$", "BONUSACTIONBUTTON" },
+    { "^DefaultUIPlusPlusBarPetButton(%d+)$", "BONUSACTIONBUTTON" },
+    { "^DefaultUIPlusPlusBarStanceButton(%d+)$", "SHAPESHIFTBUTTON" },
+    { "^TottUI_PetButton(%d+)$", "BONUSACTIONBUTTON" },
+    { "^TottUI_StanceButton(%d+)$", "SHAPESHIFTBUTTON" },
+    { "^PUI_PetActionButton(%d+)$", "BONUSACTIONBUTTON" },
+    { "^PUI_StanceActionButton(%d+)$", "SHAPESHIFTBUTTON" },
+}
+
+function addon:GetSpecialButtonCommand(name)
+    if type(name) ~= "string" then return nil end
+    for _, binding in ipairs(specialBindings) do
+        local index = name:match(binding[1])
+        if index then return binding[2] .. index end
+    end
+    if name == "DefaultUIPlusPlusBarExitButton1" then return "VEHICLEEXIT" end
+end
+
+local nonPlayerButtons = setmetatable({}, { __mode = "k" })
+
 function addon:GetButtonActionSlot(button)
     if not button then return nil end
     -- ForeverUI's pet "action" is a pet slot, not a player action slot.
@@ -106,6 +127,18 @@ function addon:GetButtonActionSlot(button)
         end
     end
 
+    -- These buttons can expose an action attribute that indexes a pet or stance.
+    if action ~= nil then
+        local nonPlayer = nonPlayerButtons[button]
+        if nonPlayer == nil then
+            local nameOk, name = pcall(function() return button:GetName() end)
+            if nameOk and self:IsValueAccessible(name) and type(name) == "string" then
+                nonPlayer = self:GetSpecialButtonCommand(name) ~= nil
+                nonPlayerButtons[button] = nonPlayer
+            end
+        end
+        if nonPlayer then return nil end
+    end
     if type(action) == "number" then
         return action
     elseif type(action) == "string" then
@@ -142,6 +175,7 @@ local PROVIDER_ORDER = {
     "AzeriteUI",
     "Dominos",
     "Bartender4",
+    "FlareUI", "DefaultUIPlusPlus", "Omni", "TottUI", "PleebUI", "AscendUI",
     "DiabolicUI3",
     "LUI",
     "Neuron",
@@ -413,6 +447,50 @@ local nd = CustomProvider("NDui", "NDui", { "NDui" }, { "^NDui_ActionBar%d+Butto
 Scan(nd, "NDui_ActionBarXButton", 12) -- older Classic versions' extra class bar
 local elv = CustomProvider("ElvUI", "ElvUI", { "ElvUI" }, { "^ElvUI_Bar%d+Button%d+$" }, nil, true)
 elv.binding_rules = { { matcher = "^ElvUI_Bar%d+Button%d+$", suffixes = { ":Keybind" } } }
+local flare = CustomProvider("FlareUI", "FlareUI", { "FlareUI" }, { "^FlareUI_ActionBar%d+Button%d+$" }, nil, true)
+local dpp = CustomProvider("DefaultUIPlusPlus", "DefaultUI++", { "DefaultUIPlusPlus_ActionBars" },
+    { "^DefaultUIPlusPlusBar%w+Button%d+$" }, nil, true)
+local omni = CustomProvider("Omni", "Omni by 0xgle", { "0xgleOmni" }, { "^OxgleOmniAB_bar%d+_%d+$" }, { "bind" }, true)
+omni.hotkey_fields = { "hotkey" }
+omni.hotkey_update_methods = { "UpdateHotkey" }
+local ascend = CustomProvider("AscendUI", "AscendUI", { "AscendUI" }, { "^AscendPetButton%d+$" }, nil, true)
+local tott = CustomProvider("TottUI", "TottUI", { "TottUI_ActionBars" },
+    { "^TottUI_ActionBar%d+Button%d+$", "^TottUI_PetButton%d+$", "^TottUI_StanceButton%d+$" }, nil, true)
+local pleeb = CustomProvider("PleebUI", "PleebUI", { "PleebUI_ActionBars" },
+    { "^PUI_ActionButton%d+$", "^PUI_PetActionButton%d+$", "^PUI_StanceActionButton%d+$" }, { "__puiBindingAction" }, true)
+
+flare.compatibility_note = "FlareUI's own action bars are supported. Blizzard buttons retain their existing AHOS settings."
+dpp.compatibility_note = "DefaultUI++ action, custom, pet and stance bars and the vehicle exit button are supported."
+omni.compatibility_note = "Omni's own action bars are supported. Its Blizzard mode uses the standard integration."
+ascend.compatibility_note = "AscendUI's pet buttons and native key badges are supported. Its main bars reuse Blizzard buttons."
+tott.compatibility_note = "TottUI's action, pet and stance buttons are supported."
+pleeb.compatibility_note = "PleebUI's action bars 1–12, pet and stance buttons are supported."
+
+for _, provider in ipairs({ flare, dpp, omni, ascend, tott, pleeb }) do
+    provider.stable_bindings_only = true
+end
+dpp.binding_rules = { { matcher = "^DefaultUIPlusPlusBar%w+Button%d+$", suffixes = { ":Keybind" } } }
+for _, id in ipairs({ "Main", "Bottomleft", "Bottomright", "Right1", "Right2", "Bar6", "Bar7", "Bar8" }) do
+    Scan(dpp, "DefaultUIPlusPlusBar" .. id .. "Button", 12)
+end
+Scan(dpp, "DefaultUIPlusPlusBarPetButton", 10)
+Scan(dpp, "DefaultUIPlusPlusBarStanceButton", 10)
+Scan(dpp, "DefaultUIPlusPlusBarExitButton", 1)
+Scan(ascend, "AscendPetButton", 10)
+Scan(tott, "TottUI_PetButton", 10)
+Scan(tott, "TottUI_StanceButton", 10)
+Scan(pleeb, "PUI_ActionButton", 144)
+Scan(pleeb, "PUI_PetActionButton", 10)
+Scan(pleeb, "PUI_StanceActionButton", 10)
+for bar = 1, 8 do
+    Scan(flare, "FlareUI_ActionBar" .. bar .. "Button", 12)
+    Scan(dpp, "DefaultUIPlusPlusBarCustom" .. bar .. "Button", 12)
+    Scan(tott, "TottUI_ActionBar" .. bar .. "Button", 12)
+end
+for bar = 1, 5 do
+    Scan(omni, "OxgleOmniAB_bar" .. bar .. "_", 12)
+end
+
 for bar = 1, 15 do
     Scan(elv, "ElvUI_Bar" .. bar .. "Button", 12)
     Scan(sui, "SUI_ActionBar" .. bar .. "Button", 12)

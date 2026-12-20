@@ -16,6 +16,17 @@ local cases = {
   { key = "NDui", addon = "NDui", name = "NDui_ActionBar1Button1", bar = "1", field = "keyBoundTarget", command = "ACTIONBUTTON1", config = true },
   { key = "ElvUI", addon = "ElvUI", name = "ElvUI_Bar1Button1", bar = "1", field = "keyBoundTarget", command = "ACTIONBUTTON1", config = true },
   { key = "GW2_UI", addon = "GW2_UI", name = "ActionButton1", bar = "1", command = "ACTIONBUTTON1", provider = "Blizzard" },
+  { key = "FlareUI", addon = "FlareUI", name = "FlareUI_ActionBar8Button12", bar = "8", command = "MULTIACTIONBAR7BUTTON12", config = true },
+  { key = "DefaultUIPlusPlus", addon = "DefaultUIPlusPlus_ActionBars", name = "DefaultUIPlusPlusBarMainButton1", bar = "1", command = "ACTIONBUTTON1", config = true },
+  { key = "Omni", addon = "0xgleOmni", name = "OxgleOmniAB_bar1_1", bar = "1", field = "bind", command = "ACTIONBUTTON1", hotkeyField = "hotkey", updateMethod = "UpdateHotkey" },
+  { key = "AscendUI", addon = "AscendUI", name = "AscendPetButton1", bar = "pet", command = "BONUSACTIONBUTTON1", badge = true },
+  { key = "TottUI", addon = "TottUI_ActionBars", name = "TottUI_ActionBar8Button12", bar = "8", command = "MULTIACTIONBAR7BUTTON12", config = true },
+  { key = "PleebUI", addon = "PleebUI_ActionBars", name = "PUI_ActionButton144", bar = "12", field = "__puiBindingAction", command = "PUIACTIONBAR12BUTTON12" },
+}
+local specialButtons = {
+  DefaultUIPlusPlus = { "DefaultUIPlusPlusBarPetButton", "DefaultUIPlusPlusBarStanceButton" },
+  TottUI = { "TottUI_PetButton", "TottUI_StanceButton" },
+  PleebUI = { "PUI_PetActionButton", "PUI_StanceActionButton" },
 }
 for _, case in ipairs(cases) do
   local game = Mock.New({ toc = arg and arg[1], loaded = { [case.addon] = true }, bindings = { [case.command] = { "SHIFT-Q", "CTRL-Q" } } })
@@ -23,11 +34,20 @@ for _, case in ipairs(cases) do
   local function update() addon.Core:FullUpdate(); game.flush() end
   local function overlay(b) return addon.Display:GetActiveOverlays()[b:GetName()] end
   eq(addon:DetectUI(), case.key, case.key .. " detected in isolation")
-  local b = game.MakeButton(case.name, { action = 73 }) -- a paged main bar
+  local b = game.MakeButton(case.name, { action = 73, hotkeyField = case.hotkeyField }) -- a paged main bar
   if case.provider == "Blizzard" then b.action = 1; game.actions[1] = true end
   if case.field then b[case.field] = case.command end
   if case.config then b.config = { keyBoundTarget = case.command, keyBoundClickButton = "Keybind" } end
-  b.UpdateHotkeys = function(self) self.HotKey:SetText("native"); self.HotKey:Show() end
+  local hotkey = b[case.hotkeyField or "HotKey"]
+  if case.badge then
+    b.badge = env.CreateFrame("Frame", nil, b)
+    hotkey = b.badge:CreateFontString()
+    b.badge.text = hotkey
+    b.badge:SetAlpha(0.7)
+    game.actions[73] = false
+  end
+  local updateMethod = case.updateMethod or "UpdateHotkeys"
+  b[updateMethod] = function() hotkey:SetText("native"); hotkey:Show() end
   update()
   eq(addon:GetProviderForButtonName(case.name).key, case.provider or case.key, case.key .. " button ownership")
   eq(addon.Bars:GetBarInfo(case.name), (case.provider or case.key) .. ":" .. case.bar, case.key .. " bar identity")
@@ -35,8 +55,14 @@ for _, case in ipairs(cases) do
   eq(addon.Keybinds:GetSecondBindingText(b), "CTRL-Q", case.key .. " second binding")
   check(overlay(b), case.key .. " late-created button discovered")
   eq(overlay(b).text.text, "SQ", case.key .. " overlay text")
-  b:UpdateHotkeys(); game.flush()
-  eq(b.HotKey:GetText(), "", case.key .. " native redraw suppressed")
+  b[updateMethod](b); game.flush()
+  if case.badge then
+    eq(b.badge:GetAlpha(), 0, "AscendUI hides the entire badge")
+    eq(hotkey:GetText(), "native", "AscendUI can still update the badge text")
+    eq(addon:GetButtonActionSlot(b), nil, "AscendUI pet button has no player slot")
+  else
+    eq(hotkey:GetText(), "", case.key .. " native redraw suppressed")
+  end
   game.bindings[case.command] = "ALT-E"
   game.fire("UPDATE_BINDINGS"); game.flush()
   eq(overlay(b).text.text, "AE", case.key .. " rebinding without reload")
@@ -44,6 +70,18 @@ for _, case in ipairs(cases) do
   check(not overlay(b) or not overlay(b):IsVisible(), case.key .. " hidden button has no visible overlay")
   b:Show(); update()
   check(overlay(b) and overlay(b):IsShown(), case.key .. " visible button recovers")
+
+  for index, prefix in ipairs(specialButtons[case.key] or {}) do
+    local command = index == 1 and "BONUSACTIONBUTTON2" or "SHAPESHIFTBUTTON2"
+    local bar = index == 1 and "pet" or "stance"
+    local button = game.MakeButton(prefix .. "2", { action = 2 })
+    game.actions[2] = false
+    game.bindings[command] = "F7"
+    update()
+    eq(addon:GetButtonActionSlot(button), nil, case.key .. " " .. bar .. " is not a player slot")
+    eq(addon.Bars:GetBarInfo(button:GetName()), case.key .. ":" .. bar, case.key .. " " .. bar .. " identity")
+    check(overlay(button) and overlay(button).text.text == "F7", case.key .. " " .. bar .. " overlay")
+  end
 
   if case.key == "EllesmereUI" then
     for _, item in ipairs({ {61, 2}, {145, 6}, {180, 8}, {13, 9}, {109, 10} }) do
@@ -85,10 +123,56 @@ for _, case in ipairs(cases) do
     check(not addon:ShouldShowOverlays() and not overlay(b), "ElvUI existing opt-out preserved")
     addon.db.profile.forceOverlaysWithElvUI = true; update()
     check(overlay(b), "ElvUI opt-in restores overlays")
+  elseif case.key == "DefaultUIPlusPlus" then
+    -- Custom IDs can be sparse after a player deletes an earlier bar.
+    local name = "DefaultUIPlusPlusBarCustom8Button1"
+    local custom = game.MakeButton(name, { action = 25 })
+    custom.config = { keyBoundTarget = false, keyBoundClickButton = "Keybind" }
+    game.bindings.MULTIACTIONBAR3BUTTON1 = "F2"
+    update()
+    eq(addon.Keybinds:GetBinding(custom), "", "unbound custom bar does not borrow the game's action-slot key")
+    game.bindings["CLICK " .. name .. ":Keybind"] = "F8"
+    game.fire("UPDATE_BINDINGS"); game.flush()
+    eq(addon.Bars:GetBarInfo(name), "DefaultUIPlusPlus:Custom8", "custom bar keeps its own identity")
+    check(overlay(custom) and overlay(custom).text.text == "F8", "sparse custom bar uses its own binding")
+  elseif case.key == "AscendUI" then
+    local main = game.MakeButton("ActionButton1", { action = 1 })
+    main.ascendKey = env.CreateFrame("Frame", nil, main)
+    main.ascendKey.text = main.ascendKey:CreateFontString()
+    game.bindings.ACTIONBUTTON1 = "F6"
+    game.actions[1] = true
+    update()
+    check(overlay(main), "AscendUI's main bar still uses Blizzard discovery")
+    eq(main.ascendKey:GetAlpha(), 0, "AscendUI Blizzard bar badge suppressed")
+    addon.db.profile.display.hideOriginal = false
+    update()
+    eq(main.ascendKey:GetAlpha(), 1, "disabling native text suppression restores the main bar badge")
+    eq(b.badge:GetAlpha(), 0.7, "disabling native text suppression restores the pet badge")
+    addon.db.profile.display.hideOriginal = true
+    update()
+    eq(b.badge:GetAlpha(), 0, "re-enabling suppression hides the badge again")
+    addon.db.profile.display.nativeRewrite = true
+    update()
+    check(overlay(b) and b.badge:GetAlpha() == 0, "AscendUI's framed badge continues to use an overlay")
+    game.bindings[case.command] = nil
+    hotkey:SetText("")
+    b.badge:Hide()
+    game.fire("UPDATE_BINDINGS"); game.flush()
+    check(not overlay(b), "unbinding releases the AscendUI overlay")
+    eq(b.badge:GetAlpha(), 0.7, "unbinding restores the AscendUI badge alpha")
+    eq(hotkey:GetText(), "", "unbinding leaves the AscendUI badge text empty")
+    game.bindings[case.command] = "ALT-E"
+    hotkey:SetText("latest native key")
+    b.badge:Show()
+    game.fire("UPDATE_BINDINGS"); game.flush()
   end
   addon.db.profile.enabled = false
   addon.Core:OnDisable(); game.flush()
   check(not overlay(b), case.key .. " overlays released on disable")
+  if case.badge then
+    eq(b.badge:GetAlpha(), 0.7, "disable restores the pet badge's previous alpha")
+    eq(hotkey:GetText(), "latest native key", "disable preserves the newest native key")
+  end
   eq(#game.errors, 0, case.key .. " no captured Lua errors")
 end
 print(string.format("TestCompatibility: %d checks passed (%s)", checks, tostring(arg and arg[1] or "default")))

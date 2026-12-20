@@ -18,6 +18,19 @@ Bars that reuse Blizzard buttons keep their Blizzard identity in per-bar setting
 | GW2 UI | [Modern action bars](https://github.com/Mortalknight/GW2_UI/blob/master/Games/Modern/Actionbar/actionbars.lua) | Reused Blizzard buttons; provider detection and compatibility note. No invented GW2 button namespace. |
 | ElvUI | [ActionBars](https://github.com/tukui-org/ElvUI/blob/main/ElvUI/Game/Shared/Modules/ActionBars/ActionBars.lua), [PetBar](https://github.com/tukui-org/ElvUI/blob/main/ElvUI/Game/Shared/Modules/ActionBars/PetBar.lua) | ElvUI_Bar buttons and LibActionButton keyBoundTarget. Pet/stance reuse Blizzard buttons. Enabled by default; an explicit saved forceOverlaysWithElvUI=false is respected. |
 
+## Sources checked on 20 December 2026
+
+| Provider | Release inspected | Integration |
+| --- | --- | --- |
+| FlareUI | [7.3.13](https://www.curseforge.com/wow/addons/flareui/files/10390709) | Eight FlareUI_ActionBar bars with LibActionButton binding targets. Its pet, stance and possess bars reparent the original Blizzard buttons, which keep their Blizzard settings. |
+| DefaultUI++ | [0.8.7](https://www.curseforge.com/wow/addons/defaultui/files/10435982) | Eight standard action bars, eight possible custom bar IDs, pet, stance and vehicle exit. Custom bars use the button's :Keybind command, independent of the action currently on the button. |
+| Omni by 0xgle | [1.1.56](https://www.curseforge.com/wow/addons/omni-by-0xgle/files/10421810) | Five OxgleOmniAB_bar action bars, the button's bind command, lowercase hotkey and UpdateHotkey. Blizzard mode and reparented pet and stance buttons use Blizzard discovery. |
+| AscendUI | [4.40.0](https://www.curseforge.com/wow/addons/ascendui/files/9845669) | AscendPetButton uses pet commands. Main bars reuse Blizzard buttons. AHOS draws overlays for both and can hide each entire key badge, preserving its original contents and opacity. |
+| TottUI | [1.0.4](https://www.curseforge.com/wow/addons/tottui/files/10431661) | Eight TottUI_ActionBar bars with LibActionButton targets, plus dedicated pet and stance buttons. |
+| PleebUI | [2.0.7](https://www.curseforge.com/wow/addons/pleebui/files/10187932) | Twelve PUI_ActionButton bars, including the dedicated binding commands for bars 9–12, plus pet and stance. |
+
+ForeverForge UI's regular action bars reuse Blizzard buttons and use the standard AHOS integration.
+
 ## Verification limits
 
 Tools/TestCompatibility.lua runs source-shaped fixtures for every new provider

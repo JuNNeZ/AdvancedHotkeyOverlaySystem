@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.0] - 2026-12-20
+
+### Added (3.3.0)
+
+- Added action bar support for FlareUI, DefaultUI++, Omni by 0xgle and AscendUI on Forever, and TottUI and PleebUI on Retail.
+- Added per-bar settings for the new providers, including DefaultUI++ custom bars and PleebUI bars 9–12. AscendUI's key badges follow AHOS's original-label setting.
+
+### Changed (3.3.0)
+
+- Updated interface metadata for Retail 12.1.7, Mists Classic 5.5.4 and Classic Era 1.15.9.
+
 ## [3.2.0] - 2026-12-06
 
 ### Added (3.2.0)

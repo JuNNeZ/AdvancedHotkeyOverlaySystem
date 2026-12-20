@@ -159,6 +159,7 @@ function Display:ReleaseButton(button)
     end
     nativeRewriteButtons[buttonName] = nil
     self:SquelchHotkeyRegions(button, false)
+    if S.AscendKeyBadge(button, buttonName) then return end
     local hotkeyTextRegion = NativeHotkeyRegion(button, buttonName)
     if not hotkeyTextRegion then return end
     if addon.Visibility and addon.Visibility.RestoreNative then addon.Visibility:RestoreNative(hotkeyTextRegion) end
@@ -307,6 +308,7 @@ function Display:UpdateOverlayForButton(button)
     local displaySettings = addon.db and addon.db.profile and addon.db.profile.display
     local autoFallbackEnabled = not displaySettings or displaySettings.autoNativeFallback ~= false
     local configuredNativeRewrite = self:ShouldRewriteForButton(button)
+    local ascendBadge = S.AscendKeyBadge(button, buttonName)
     local rewriteState = nativeRewriteButtons[buttonName]
     if configuredNativeRewrite then
         nativeRewriteButtons[buttonName] = "configured"
@@ -338,7 +340,7 @@ function Display:UpdateOverlayForButton(button)
                 local hideOrig = addon.db and addon.db.profile and addon.db.profile.display and addon.db.profile.display.hideOriginal
                 self:SquelchHotkeyRegions(button, hideOrig and true or false)
                 -- As a hard fallback on Classic, directly blank the primary hotkey region for Blizzard buttons
-                if hideOrig and not isRetail then
+                if hideOrig and not isRetail and not ascendBadge then
                     local hk = NativeHotkeyRegion(button, buttonName)
                     if hk and hk.SetText then hk:SetText("") end
                 end
@@ -387,7 +389,7 @@ function Display:UpdateOverlayForButton(button)
             addon:Print(string.format("[AHOS DEBUG] Deep-scan matched hotkey FS for %s: %s", buttonName, GetSafeName(hotkeyTextRegion) or "<anon>"))
         end
     end
-    if hotkeyTextRegion then
+    if hotkeyTextRegion and not ascendBadge then
         local currentText = GetSafeText(hotkeyTextRegion) or ""
         if currentText == nil or currentText == "" or currentText == "\0" or IsFallbackHotkeyGlyph(currentText) then
             currentText = ""
@@ -465,7 +467,7 @@ function Display:UpdateOverlayForButton(button)
     else
         self:SquelchHotkeyRegions(button, false)
     end
-        if hotkeyTextRegion then
+        if hotkeyTextRegion and not ascendBadge then
             if hideOrig and isRetail and not useNative then
                 -- Retail: with no overlay text, keep the native label's own key text (a key
                 -- AHOS could not read still shows), but stay squelched: that blanks the
@@ -553,7 +555,10 @@ function Display:UpdateOverlayForButton(button)
         activeOverlays[buttonName] = overlay
     end
     -- On Retail, we only suppress native labels when an overlay exists. Now that it does, enforce suppression.
-    if addon.db and addon.db.profile and addon.db.profile.display and addon.db.profile.display.hideOriginal and isRetail then
+    local hideOriginal = displaySettings and displaySettings.hideOriginal
+    if ascendBadge then
+        self:SquelchHotkeyRegions(button, hideOriginal)
+    elseif hideOriginal and isRetail then
         self:SquelchHotkeyRegions(button, true)
     end
     -- Configure and style the overlay with the correct text
@@ -566,7 +571,7 @@ function Display:UpdateOverlayForButton(button)
     local db = addon and addon.db and addon.db.profile
     local autoFallback = db and db.display and db.display.autoNativeFallback
     if autoFallback == nil then autoFallback = true end
-    if autoFallback and addon.Core and addon.Core.ScheduleTimer then
+    if autoFallback and not ascendBadge and addon.Core and addon.Core.ScheduleTimer then
         addon.Core:ScheduleTimer(function()
             if updateEpoch ~= S.overlayEpoch or buttonUpdateGeneration[buttonName] ~= updateGeneration then return end
             if activeOverlays[buttonName] ~= overlay or not IsOverlayRenderingEnabled() then return end
@@ -674,6 +679,7 @@ function Display:RemoveAllOverlays()
             local buttonName = GetSafeName(button)
             if not buttonName then return end
             self:SquelchHotkeyRegions(button, false)
+            if S.AscendKeyBadge(button, buttonName) then return end
             local refreshed = RefreshNativeHotkey(button)
             local hotkeyTextRegion = NativeHotkeyRegion(button, buttonName)
             if not hotkeyTextRegion then

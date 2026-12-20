@@ -14,6 +14,7 @@ local nativeRewriteButtons, providerHotkeyHooks, providerHotkeyRefreshPending, i
 local GetSafeName, GetSafeText, GetSafeObjects, GetSafeNumber = S.GetSafeName, S.GetSafeText, S.GetSafeObjects, S.GetSafeNumber
 local IsOverlayRenderingEnabled, NativeHotkeyRegion, IsFallbackHotkeyGlyph, IsTopRightAnchor = S.IsOverlayRenderingEnabled, S.NativeHotkeyRegion, S.IsFallbackHotkeyGlyph, S.IsTopRightAnchor
 local DeepCollectHotkeyFontStrings = S.DeepCollectHotkeyFontStrings
+local ascendBadgeAlpha = setmetatable({}, { __mode = "k" })
 
 -- Whether we should reuse the native hotkey FontString (rewrite its text)
 -- instead of drawing our own overlay text. Default: true (auto-skins with Dominos/Masque).
@@ -43,6 +44,9 @@ end
 function Display:ShouldRewriteForButton(button)
     if not button or not button.GetName then return self:UseNativeRewrite() end
     local name = GetSafeName(button) or ""
+    -- AscendUI sizes and shows the entire badge from its native key. Rewriting
+    -- just its text would leave the badge at the wrong size or hidden.
+    if S.AscendKeyBadge(button, name) then return false end
     local db = addon and addon.db and addon.db.profile
     local provider = addon and addon.GetProviderForButtonName and addon:GetProviderForButtonName(name)
     local rewriteSetting = provider and provider.rewrite_setting
@@ -219,6 +223,22 @@ end
 function Display:SquelchHotkeyRegions(button, squelch)
     if not button then return end
     local name = GetSafeName(button) or addon:SafeToString(button)
+    local badge = S.AscendKeyBadge(button, name)
+    if badge then
+        -- Hide the entire badge while the overlay is visible. Leave its text and
+        -- visibility to AscendUI so a rebind made while hidden is still current.
+        local hide = squelch and activeOverlays[name]
+        local savedAlpha = ascendBadgeAlpha[badge]
+        if hide then
+            if savedAlpha == nil then ascendBadgeAlpha[badge] = GetSafeNumber(badge, "GetAlpha", 1) end
+            badge:SetAlpha(0)
+        elseif savedAlpha ~= nil then
+            badge:SetAlpha(savedAlpha)
+            ascendBadgeAlpha[badge] = nil
+        end
+        squelchedByButton[name] = hide and true or nil
+        return
+    end
     local list = self:GetHotkeyRegions(button)
     -- When using native rewrite mode or per-button rewrite, do not suppress
     if self:ShouldRewriteForButton(button) or nativeRewriteButtons[name] then

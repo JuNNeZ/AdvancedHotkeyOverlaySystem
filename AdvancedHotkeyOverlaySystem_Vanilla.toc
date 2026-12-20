@@ -1,13 +1,13 @@
-## Interface: 11508
+## Interface: 11508, 11509
 ## Title: |T626001:16:16:0:0|t |cff00D4AAAdvanced |cffffd700Hotkey |cffffffffOverlay |cffffd700System|r
 ## Notes: |cffffd700Advanced Hotkey Overlay System|r |cff00D4AA- Intelligent UI detection, live updates, and beautiful customization.|r
 ## Author: |cff00D4AAJuNNeZ|r
-## Version: 3.2.0
+## Version: 3.3.0
 ## SavedVariables: AdvancedHotkeyOverlaySystemDB
 ## IconTexture: Interface\AddOns\AdvancedHotkeyOverlaySystem\media\logo.tga
 ## X-Category: Action Bars
 ## X-Website: https://github.com/junnez/advancedhotkeyoverlaysystem
-## X-Compatible-With: 11508
+## X-Compatible-With: 11509
 ## X-Min-Interface: 11508
 ## X-Game-Version: Vanilla
 ## X-Flavor: Vanilla

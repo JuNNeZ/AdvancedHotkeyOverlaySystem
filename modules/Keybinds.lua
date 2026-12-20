@@ -90,6 +90,9 @@ end
 
 function GetButtonCommandName(button, provider)
     if not button then return nil end
+    local specialCommand = provider and provider.stable_bindings_only
+        and addon:GetSpecialButtonCommand(GetSafeButtonName(button))
+    if specialCommand then return specialCommand end
     local getBindingAction = SafeObjectValue(button, "GetBindingAction")
     if type(getBindingAction) == "function" then
         local ok, cmd = pcall(getBindingAction, button)
@@ -871,7 +874,7 @@ function Keybinds:GetFullBindingText(button)
                 addon:Print(string.format("[AHOS DEBUG] Command binding fallback for %s => %s (%s)", tostring(buttonName), tostring(key), tostring(commandName)))
             end
         end
-        local actionId = addon:GetButtonActionSlot(button)
+        local actionId = not (provider and provider.stable_bindings_only) and addon:GetButtonActionSlot(button)
         if (not key or key == "") and actionId and actionId > 0 then
             local command = self:GetBindingCommandFromAction(actionId)
             if command then
@@ -919,7 +922,7 @@ function Keybinds:GetFullBindingText(button)
     -- As a last resort for other addons, use the current on-screen hotkey label.
     if (not key or key == "") and (not provider or provider.key ~= "Dominos") then
         -- On Retail, avoid using visual fallback entirely (skins may show placeholder glyphs)
-        local allowVisual = not isRetail
+        local allowVisual = not isRetail and not (provider and provider.stable_bindings_only)
         local visual = allowVisual and GetVisualHotkeyText(button) or nil
         if visual and visual ~= "" then
             if addon.db and addon.db.profile and addon.db.profile.debug then
